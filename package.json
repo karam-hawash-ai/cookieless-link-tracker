@@ -1,0 +1,33 @@
+{
+  "name": "cookieless-link-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Cookieless link registry on Cloudflare Workers + D1: mint UTM links from a fixed vocabulary, short redirects, privacy-first click counts, REST API and MCP endpoint.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "check": "npm run typecheck && npm test",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "dev": "wrangler dev --local --port 8787",
+    "smoke": "node scripts/smoke.mjs",
+    "smoke:local": "node scripts/local-smoke.mjs",
+    "deploy": "npm run check && wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20260727.1",
+    "@types/node": "22.10.5",
+    "tsx": "4.19.2",
+    "typescript": "5.9.3",
+    "wrangler": "4.114.0"
+  }
+}

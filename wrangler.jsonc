@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "link-tracker",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-07-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  // Your short-link domain. Uncomment after the domain's zone is on your Cloudflare account.
+  // "routes": [{ "pattern": "{{YOUR_SHORT_LINK_DOMAIN}}", "custom_domain": true }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "link-tracker",
+      // Printed by `npx wrangler d1 create link-tracker`. Local dev works without it.
+      "database_id": "{{YOUR_D1_DATABASE_ID}}",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Where short links live, no trailing slash. Your custom domain, or the workers.dev URL printed by the first deploy
+    "PUBLIC_ORIGIN": "{{YOUR_PUBLIC_ORIGIN}}",
+    // Where "/" and unknown codes redirect (your homepage).
+    "FALLBACK_URL": "{{YOUR_HOMEPAGE_URL}}",
+    // Links that are yours, comma-separated: hosts (example.com) or host/path (youtube.com/@yourchannel).
+    "OWNED_HOSTS": "{{YOUR_OWNED_HOSTS}}",
+    // Your website's hosts, comma-separated (bot filter for links placed on your own site). "" = off.
+    "SITE_HOSTS": "{{YOUR_SITE_HOSTS}}"
+  },
+  // WRITE_TOKEN and READ_TOKEN are secrets: `npx wrangler secret put WRITE_TOKEN` (never put them here).
+  // Daily maintenance (spent salts, 24-month retention) at 03:17 UTC. Remove if your account has no cron slot
+  // left: maintenance also runs on the first click of each day.
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Privacy: the automatic per-request invocation logs carry every request header and the visitor's IP and
+  // location. Keep them off. Our own console.error lines never contain an address or a header.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  }
+}
